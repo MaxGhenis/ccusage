@@ -15,4 +15,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo build --manifest-path rust/Cargo.toml --release --locked -p ccusage --bin ccusage --features fetch-litellm-pricing
-      - run: B="$(find . -path "*/release/ccusage" -type f | head -1)"; for c in "300 300 15 0" "3000 300 15 5" "3000 3000 15 5" "0 6000 11 0" "30000 300 11 5"; do set -- $c; python3 bench-since/bench.py "$B" "$RUNNER_TEMP/logs-$1-$2" $c; echo; done
+      - run: B="$(find . -path "*/release/ccusage" -type f | head -1)"; for c in "3000 0 21 5" "30000 0 11 5" "30000 300 11 5"; do set -- $c; python3 bench-since/bench.py "$B" "$RUNNER_TEMP/logs-$1-$2" $c; echo; done
