@@ -6,13 +6,15 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: cargo build --manifest-path rust/Cargo.toml --release --locked -p ccusage --bin ccusage
+      - run: rustup target add aarch64-apple-darwin
+      - run: cargo build --manifest-path rust/Cargo.toml --release --locked --target aarch64-apple-darwin -p ccusage --bin ccusage --features fetch-litellm-pricing
+      - run: F=$(find . -path '*aarch64-apple-darwin/release/ccusage' -type f | head -1); echo "$F"; file "$F"; codesign -dv "$F"; shasum -a 256 "$F"; mkdir -p out && cp "$F" out/ccusage
       - uses: actions/upload-artifact@v4
         with:
           name: ccusage-scratch-macos-arm64
-          path: rust/target/release/ccusage
+          path: out/ccusage
           retention-days: 3
