@@ -6,13 +6,17 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: cargo build --manifest-path rust/Cargo.toml --release --locked -p ccusage --bin ccusage
+      - run: rustup target add aarch64-apple-darwin
+        working-directory: rust
+      - run: cargo build --release --locked --target aarch64-apple-darwin -p ccusage --bin ccusage
+        working-directory: rust
+      - run: file rust/target/aarch64-apple-darwin/release/ccusage && codesign -dv rust/target/aarch64-apple-darwin/release/ccusage; shasum -a 256 rust/target/aarch64-apple-darwin/release/ccusage
       - uses: actions/upload-artifact@v4
         with:
           name: ccusage-scratch-macos-arm64
-          path: rust/target/release/ccusage
+          path: rust/target/aarch64-apple-darwin/release/ccusage
           retention-days: 3
