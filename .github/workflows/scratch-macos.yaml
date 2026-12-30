@@ -1,0 +1,18 @@
+name: scratch macos build
+on:
+  push:
+    branches: [scratch/macos-since-2017]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --manifest-path rust/Cargo.toml --release --locked -p ccusage --bin ccusage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ccusage-scratch-macos-arm64
+          path: rust/target/release/ccusage
+          retention-days: 3

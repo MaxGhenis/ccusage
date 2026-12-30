@@ -150,7 +150,11 @@ pub(super) fn read_usage_files_since<T: Send>(
         Path::new("/proc/self/mountinfo"),
     );
     #[cfg(not(target_os = "linux"))]
-    let site = ProbeSite::for_run(shared.single_thread);
+    let site = match std::env::var("SCRATCH_SITE").as_deref() {
+        Ok("readers") => ProbeSite::Readers,
+        Ok("before") => ProbeSite::BeforeRead,
+        _ => ProbeSite::for_run(shared.single_thread),
+    };
     read_files_since_at(
         site,
         shared.single_thread,
@@ -293,7 +297,7 @@ fn read_files_since_at<T: Send>(
             // NOTE(2026-12-26): Probing on every core raises CPU time on large Linux histories. Sharing the same limit with parsing slows down sessions where most files are recent.
             let (files, discovered) = probe_in_readers(
                 single_thread,
-                4,
+                std::env::var("SCRATCH_LIMIT").ok().and_then(|n| n.parse().ok()).unwrap_or(4),
                 threshold,
                 projects_roots,
                 discover,
