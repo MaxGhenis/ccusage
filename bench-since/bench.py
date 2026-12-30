@@ -1,9 +1,9 @@
 """How long does `ccusage claude daily --since` take on a Mac with many old transcripts, checked one at a time or several at once? Made-up logs only.
 
-bench.py BINARY FOLDER [OLD FILES] [NEW FILES]. Writes the logs, then times every mode in turn: five rounds with the files in the cache, three after `purge`.
+bench.py BINARY FOLDER [OLD FILES] [NEW FILES]. bench.py BINARY FOLDER OLD NEW WARM COLD: rounds with the files in the cache, and after `purge`.
 """
 import datetime as dt, hashlib, json, os, platform, random, subprocess, sys, time, uuid
-binary, root = os.path.abspath(sys.argv[1]), sys.argv[2]; old, new = (int(n) for n in (sys.argv[3:5] or (30000, 300)))
+binary, root = os.path.abspath(sys.argv[1]), sys.argv[2]; old, new = (int(n) for n in (sys.argv[3:5] or (30000, 300))); rounds_warm, rounds_cold = (int(n) for n in (sys.argv[5:7] or (5, 3)))
 rng = random.Random(1); projects = os.path.join(root, "projects"); start = dt.datetime(2026, 1, 5, tzinfo=dt.timezone.utc)
 def transcript(first, size):
     session = str(uuid.UUID(int=rng.getrandbits(128), version=4)); lines = []; at = first
@@ -31,7 +31,8 @@ def run(name):
     out = child.stdout.read(); _, status, used = os.wait4(child.pid, 0); assert status == 0, name
     return time.time() - begin, used.ru_utime, used.ru_stime, hashlib.sha256(out).hexdigest()[:12]
 def median(values): return sorted(values)[len(values) // 2]
-for state, rounds in (("files in the cache", 5), ("after purge", 3)):
+for state, rounds in (("files in the cache", rounds_warm), ("after purge", rounds_cold)):
+    if not rounds: continue
     seen = {name: [] for name in modes}
     if state == "files in the cache": [run(name) for name in modes]
     for r in range(rounds):

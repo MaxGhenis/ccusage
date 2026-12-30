@@ -9,10 +9,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-latest]
+        os: [macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: cargo build --manifest-path rust/Cargo.toml --release --locked -p ccusage --bin ccusage --features fetch-litellm-pricing
-      - run: python3 bench-since/bench.py "$(find . -path '*/release/ccusage' -type f | head -1)" "$RUNNER_TEMP/logs"
+      - run: B="$(find . -path "*/release/ccusage" -type f | head -1)"; for c in "300 300 15 0" "3000 300 15 5" "3000 3000 15 5" "0 6000 11 0" "30000 300 11 5"; do set -- $c; python3 bench-since/bench.py "$B" "$RUNNER_TEMP/logs-$1-$2" $c; echo; done
